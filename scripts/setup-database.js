@@ -5,7 +5,7 @@ const { MongoClient } = require("mongodb")
 const bcrypt = require("bcryptjs")
 
 const uri = process.env.MONGODB_URI || "mongodb://localhost:27017"
-const dbName = process.env.MONGODB_DB_NAME || "image_gallery"
+const dbName = process.env.MONGODB_DB_NAME || "image-gallery"
 
 async function setupDatabase() {
   const client = new MongoClient(uri)

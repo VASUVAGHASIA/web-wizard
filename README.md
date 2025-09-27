@@ -1,151 +1,211 @@
-# Student Image Gallery
+# Student Image Gallery – Upload & Moderation Platform
 
-A comprehensive web application for students to upload and showcase their artwork with admin approval workflow, built with React.js and Node.js using MongoDB.
+A web application enabling **students to upload images** and **admins to review and approve** them for a **public-facing gallery**.  
+The system enforces **content safety, accessibility, privacy, and audit logging**, with a simple and intuitive workflow.
 
-## Features
+---
 
-### 🎨 Student Features
-- **Secure Upload**: Drag-and-drop image upload with progress tracking
-- **Portfolio Management**: View all submitted images with status tracking
-- **Real-time Status**: Track approval, rejection, or flagging status
-- **Metadata Display**: View image details, upload date, and review feedback
+## ✨ Features
 
-### 👥 Admin Features
-- **Review Console**: Comprehensive image review with approve/reject/flag actions
-- **User Management**: Super admin controls for user roles and permissions
-- **Analytics Dashboard**: Detailed statistics and usage analytics
-- **Audit Logging**: Complete activity tracking and review history
-- **Content Safety**: AI-powered content moderation integration
+### 🎓 Student
+- Upload JPEG/PNG/WebP images (≤ 10 MB) with caption, alt text, tags, license, and consent flag.
+- Live preview, client-side validation, and progress bar.
+- Dashboard with upload statuses: **Pending**, **Approved**, **Rejected**, **Flagged**.
+- Edit or delete pending images.
+- View rejection reasons and resubmit rejected items.
 
-### 🌐 Public Features
-- **Gallery Browse**: Public gallery of approved student artwork
-- **Advanced Search**: Filter by tags, categories, and metadata
-- **Interactive Features**: Like, share, and view detailed artwork information
-- **Responsive Design**: Optimized for all devices and screen sizes
+### 🛡️ Moderator/Admin
+- Review queue with blind review by default.
+- Approve, reject (with reason), or flag items.
+- Bulk actions, search, filter by tags or dates.
+- Audit log of all actions (who, what, when, from where).
+- Optional AI pre-screening, duplicate detection, and watermarking.
+- Role management, settings, and collection management.
 
-## Tech Stack
+### 🌍 Public Users
+- Browse only **approved images** in a responsive gallery.
+- Filter by tags, collections, and keyword search.
+- Image detail modal: caption, alt text, license, uploader.
+- Like and view counts (approved images only).
+- Infinite scroll or pagination.
 
-- **Frontend**: React.js, Next.js 14, TypeScript, Tailwind CSS
-- **Backend**: Node.js, Next.js API Routes
-- **Database**: MongoDB with proper indexing and schema validation
-- **Authentication**: JWT-based with role-based access control
-- **UI Components**: shadcn/ui with custom components
-- **Content Safety**: AI-powered image analysis and moderation
+### ⚙️ System
+- **Accessibility:** WCAG 2.1 AA compliance, alt text required.
+- **Privacy:** EXIF stripped, no GPS data shown, consent stored.
+- **Scalability:** Cloud storage (Cloudinary/S3) with CDN delivery.
+- **Audit & Analytics:** Review times, approval ratios, top tags, logs exportable.
+- **Security:** JWT-based auth, role-based access, rate limiting, password hashing.
 
-## Getting Started
+---
+
+## 🏗️ Architecture
+
+- **Frontend:** React SPA (public gallery, student dashboard, admin console).
+- **Backend:** Node.js / Express API with JWT authentication & RBAC.
+- **Database:** MongoDB for users, images, collections, logs.
+- **Storage:** Cloud (e.g., Cloudinary, AWS S3, Vercel Blob).
+- **Deployment:** Vercel, Netlify, or any containerized hosting with CI/CD.
+- **Optional:** Email/Push notifications for approvals/rejections.
+
+---
+
+## 📚 Requirements
+
+### Functional
+- Upload → Pending → Approve/Reject/Flag workflow.
+- Role-based access (public, student, moderator, admin).
+- Validation rules (caption ≤ 140 chars, alt text required, consent for faces).
+- Audit logs for every moderation action.
+- Public gallery only shows approved images.
+
+### Non-Functional
+- **Performance:** P50 page load < 2.5s on 4G.
+- **Availability:** 99.5% uptime target.
+- **Security:** HTTPS, JWT expiry 7 days, input validation.
+- **Privacy:** Consent stored, EXIF stripped, no GPS exposed.
+- **Scalability:** Start with 10k images & 1k DAU.
+- **Maintainability:** Modular codebase, linting, testing, CI/CD ready.
+
+---
+
+## 🗂️ Data Model (Simplified)
+
+- **User:** name, email, passwordHash, role, timestamps.
+- **Image:** cloud `publicId`, URLs, caption, altText, tags, license, consent, status, uploader, metrics, timestamps.
+- **Collection (optional):** title, description, cover, dates.
+- **AuditLog:** actor, action, target, before/after, IP, UA, timestamps.
+- **Like:** imageId, userId, createdAt.
+
+---
+
+## 🚀 API Endpoints (High-Level)
+
+**Auth**
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `POST /api/auth/logout`
+
+**Images**
+- `GET /api/upload/signature` – signed params for direct cloud upload.
+- `POST /api/images` – create pending record.
+- `GET /api/images` – list approved (with filters).
+- `GET /api/images/mine` – student’s uploads.
+- `PATCH /api/images/:id` – edit pending meta.
+- `DELETE /api/images/:id` – delete pending image.
+
+**Admin**
+- `GET /api/admin/review` – pending queue.
+- `PATCH /api/admin/images/:id` – approve/reject/flag.
+- `GET /api/admin/images/:id/uploader` – reveal uploader (logged).
+- `GET /api/admin/audit-logs` – filter/export logs.
+- `POST /api/admin/collections`
+
+**Social**
+- `POST /api/images/:id/like` / `DELETE /api/images/:id/like`
+
+---
+
+## 🎨 UI/UX Highlights
+
+- **Public Gallery:** Masonry grid, filters, infinite scroll.
+- **Student Dashboard:** Status badges (🟡 pending, 🟢 approved, 🔴 rejected, 🟠 flagged).
+- **Admin Review Console:** Keyboard shortcuts, bulk actions, AI flags, duplicate warnings.
+- **Accessibility:** Alt text required, keyboard navigation, ARIA support.
+
+---
+
+## 🔒 Security
+
+- JWT in Authorization header.
+- RBAC middleware (student, moderator, admin).
+- Strong password hashing (bcrypt/argon2).
+- MIME sniffing + cloud-side validation.
+- Rate limiting (200 req/min per IP, stricter on uploads).
+- Audit log for all admin actions.
+
+---
+
+## 🧑‍💻 Getting Started
 
 ### Prerequisites
-- Node.js 18+ 
-- MongoDB database
-- Environment variables configured
+- Node.js (v18+ recommended)
+- MongoDB instance (local or cloud)
+- [pnpm](https://pnpm.io/) or [npm](https://www.npmjs.com/) for package management
 
 ### Installation
 
-1. **Clone and Install**
-   \`\`\`bash
-   git clone <repository-url>
-   cd student-gallery
-   npm install
-   \`\`\`
+```sh
+pnpm install
+# or
+npm install
+# or
+bun install
+```
 
-2. **Environment Setup**
-   Add these environment variables to your Vercel project:
-   - `JWT_SECRET`: Secret key for JWT token signing
-   - `MONGODB_URI`: MongoDB connection string
-   - `MONGODB_DB_NAME`: Database name
+### Environment Setup
 
-3. **Database Setup**
-   Run the database setup script:
-   \`\`\`bash
-   npm run setup-db
-   \`\`\`
+# Environment Variables Setup
 
-4. **Development**
-   \`\`\`bash
-   npm run dev
-   \`\`\`
+Create a `.env` file in the root of your project and add the following variables:
 
-## Project Structure
+```env
+# JWT secret key for authentication
+JWT_SECRET=your_jwt_secret_here
 
-\`\`\`
-├── app/                    # Next.js app directory
-│   ├── admin/             # Admin dashboard and console
-│   ├── student/           # Student portal and dashboard
-│   ├── gallery/           # Public gallery pages
-│   └── api/               # API routes
-├── components/            # React components
-│   ├── auth/             # Authentication components
-│   ├── admin/            # Admin-specific components
-│   ├── student/          # Student-specific components
-│   ├── gallery/          # Gallery components
-│   ├── upload/           # Image upload components
-│   ├── ui/               # UI components (shadcn/ui)
-│   ├── layout/           # Layout components
-│   └── common/           # Shared components
-├── lib/                  # Utility libraries
-├── scripts/              # Database and utility scripts
-└── hooks/                # Custom React hooks
-\`\`\`
+# MongoDB connection URI
+MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.ftkuibp.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0
 
-## User Roles
+### Running Locally
 
-- **Student**: Upload images, view own submissions, track status
-- **Moderator**: Review and approve/reject student submissions
-- **Admin**: Full moderation access plus user management
-- **Super Admin**: Complete system access including user role management
+```sh
+pnpm dev
+# or
+npm run dev
+```
 
-## Security Features
+Visit [http://localhost:3000](http://localhost:3000) in your browser.
 
-- JWT-based authentication with secure token handling
-- Role-based access control (RBAC)
-- Content safety with AI-powered image analysis
-- Input validation and sanitization
-- Secure file upload with type and size restrictions
-- Audit logging for all administrative actions
+### Building for Production
 
-## API Endpoints
+```sh
+pnpm build
+# or
+npm run build
+```
 
-### Authentication
-- `POST /api/auth/login` - User login
-- `POST /api/auth/verify` - Token verification
+---
 
-### Images
-- `POST /api/images/upload` - Upload new image
-- `GET /api/images/user` - Get user's images
-- `POST /api/admin/images/review` - Review image (admin)
+## 🧪 Testing
 
-### Gallery
-- `GET /api/gallery/images` - Get approved images
-- `GET /api/gallery/stats` - Gallery statistics
-- `POST /api/gallery/like` - Like/unlike image
+- Unit and integration tests can be added using [Jest](https://jestjs.io/) or [Vitest](https://vitest.dev/).
+- Run tests with:
 
-### Admin
-- `GET /api/admin/stats` - Admin dashboard statistics
-- `GET /api/admin/analytics` - Detailed analytics
+```sh
+pnpm test
+# or
+npm test
+```
 
-## Deployment
+---
 
-This application is optimized for deployment on Vercel:
+## 📊 Analytics & Audit
 
-1. **Push to GitHub**
-2. **Connect to Vercel**
-3. **Configure Environment Variables**
-4. **Deploy**
+- All moderation actions are logged for audit purposes.
+- Analytics dashboard available for admins (review times, approval ratios, top tags).
 
-The application will automatically handle:
-- Database connections
-- Image processing and optimization
-- Content safety checks
-- User authentication and authorization
+---
 
-## Contributing
+## 🌱 Future Enhancements
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
+- AI-powered content moderation.
+- Advanced search and filtering.
+- Notifications for approvals/rejections.
+- Collection management and featured galleries.
 
-## License
+---
 
-This project is licensed under the MIT License.
+## 👥 Stakeholders
+
+- **Students:** Upload and showcase artwork.
+- **Moderators/Admins:** Review, approve, and manage content.
+- **Public Users:** Browse and appreciate student creations.

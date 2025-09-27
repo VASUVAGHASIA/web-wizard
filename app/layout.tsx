@@ -11,7 +11,7 @@ import { Suspense } from "react"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Student Gallery - Showcase Your Creativity",
+  title: "PhotoSphere - Showcase Your Creativity",
   description: "A platform for students to upload and showcase their artwork with admin approval workflow",
   generator: "v0.app",
 }
